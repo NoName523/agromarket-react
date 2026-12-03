@@ -114,7 +114,8 @@ test('sensitive error sanitizer removes stacks, values and attachments but retai
 
 test('sensitive artifacts fail closed after an unreviewed Playwright upgrade', () => {
   assert.doesNotThrow(() => validateSensitivePlaywrightVersion('1.65.0'));
-  assert.throws(() => validateSensitivePlaywrightVersion('1.65.1'));
+  assert.doesNotThrow(() => validateSensitivePlaywrightVersion('1.65.1'));
+  assert.throws(() => validateSensitivePlaywrightVersion('1.65.2'));
   assert.throws(() => validateSensitivePlaywrightVersion(undefined));
 });
 

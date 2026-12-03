@@ -7,7 +7,7 @@ import { launchPlans } from './runner-policy.js';
 import { loadLocalEnvironment } from './environment.js';
 
 const SENSITIVE_TIMEOUT_MS = 10 * 60 * 1000;
-const sensitiveTests = new Set(['registration', 'incorrect-password', 'buyer-order', 'farmer-setup', 'farmer-product', 'farmer-price', 'other']);
+const sensitiveTests = new Set(['registration', 'incorrect-password', 'buyer-order', 'buyer-checkout', 'farmer-setup', 'farmer-product', 'farmer-price', 'other']);
 const sensitiveStatuses = new Set(['passed', 'failed', 'timedOut', 'skipped', 'interrupted']);
 const farmerSteps = new Set(['farmer-login', 'farmer-form-visible', 'farmer-form-fill', 'farmer-name-fill', 'farmer-price-fill', 'farmer-submit', 'farmer-response', 'farmer-catalog']);
 

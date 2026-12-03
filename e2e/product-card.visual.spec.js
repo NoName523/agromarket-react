@@ -7,7 +7,7 @@ test('ProductCard matches its visual baseline', async ({ page }) => {
     ['/api/products', '/api/categories'].includes(url.pathname), async (route) => {
     if (route.request().method() !== 'GET') return route.fallback();
     return route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/products')
-      ? [{ id: 101, name: 'Тестовый товар', price: 500, image: '/favicon.svg' }] : [] });
+      ? [{ id: 101, name: 'Тестовый товар', price: 500, stock: 20, image: '/favicon.svg' }] : [] });
   });
   await page.goto('/');
   const card = page.locator('#catalog article').filter({ has: page.getByRole('heading', { name: 'Тестовый товар', exact: true }) });

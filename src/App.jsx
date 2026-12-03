@@ -141,7 +141,7 @@ function Storefront() {
       <Header cartCount={cartCount} user={user} onLogout={handleLogout} />
       <ServerWakeNotice />
 
-      <Routes><Route path="/" element={<>
+      <Routes><Route path="/*" element={<>
       <main className="page">
         <section id="catalog" className="catalog">
           <div className="catalog-toolbar">
