@@ -12,7 +12,7 @@ function OrdersPanel({ refreshKey, onAuthError }) {
 
   useEffect(() => {
     let active = true;
-    apiFetch('/orders').then((data) => {
+    apiFetch('/order-requests').then((data) => {
       if (active) setOrders(data);
     }).catch((err) => {
       if (active) {
@@ -31,7 +31,7 @@ function OrdersPanel({ refreshKey, onAuthError }) {
     setError('');
     setMessage('');
     try {
-      const updated = await apiFetch(`/orders/${order.id}`, {
+      const updated = await apiFetch(`/order-requests/${order.id}`, {
         method: 'PATCH', body: { status },
       });
       setOrders((items) => items.map((item) => item.id === updated.id ? updated : item));

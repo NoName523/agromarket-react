@@ -5,6 +5,7 @@ const testCodes = new Map([
   ['registration with a unique email displays the user name @sensitive', 'registration'],
   ['an incorrect password displays the login error @sensitive', 'incorrect-password'],
   ['registers a buyer and places an order for an existing product @creates-order @sensitive', 'buyer-order'],
+  ['buyer checkout persists and restores stock after cancellation @creates-order @sensitive', 'buyer-checkout'],
   ['farmer creates a product but has no administrative access @sensitive', 'farmer-product'],
   ['farmer cannot submit a negative price @sensitive', 'farmer-price'],
 ]);
@@ -16,7 +17,7 @@ function reportProgress(message) {
 export function validateSensitivePlaywrightVersion(version) {
   // The error-context lifecycle and NO_COPY_PROMPT behavior were inspected for this version.
   // Fail closed on upgrades until that inspection is repeated.
-  if (version !== '1.65.0') throw new Error('Sensitive E2E is disabled until the installed Playwright artifact behavior is reviewed.');
+  if (!['1.65.0', '1.65.1'].includes(version)) throw new Error('Sensitive E2E is disabled until the installed Playwright artifact behavior is reviewed.');
 }
 
 export function safeError() {

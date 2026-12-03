@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from './fixtures.js'
+import { loadLocalEnvironment } from './environment.js'
 
 const products = [
   {
@@ -116,4 +117,76 @@ test('registers a buyer and places an order for an existing product @creates-ord
   const dialog = await successDialog
   expect(dialog.message()).toMatch(/^Заявка №\d+ принята!$/)
   await dialog.accept()
+})
+
+test.describe('buyer checkout', () => {
+test.describe.configure({ retries: 0 })
+test('buyer checkout persists and restores stock after cancellation @creates-order @sensitive', async ({ page }) => {
+  test.setTimeout(90000)
+  const { api } = loadLocalEnvironment()
+  const name = 'E2E Checkout Buyer'
+  const address = 'E2E test delivery address'
+  const quantity = 2
+  const catalogResponse = page.waitForResponse((response) =>
+    response.url() === `${api.origin}/api/products` && response.request().method() === 'GET')
+  await page.goto('/')
+  const catalog = await (await catalogResponse).json()
+  const product = catalog.find((item) => Number.isInteger(item.stock) && item.stock >= quantity)
+  expect(product).toBeDefined()
+  const originalStock = product.stock
+  const productCard = page.locator('#catalog article').filter({
+    has: page.locator(`h3 a[href="/products/${product.id}"]`),
+  })
+  await expect(productCard).toBeVisible()
+
+  const auth = page.locator('#auth')
+  await auth.getByRole('button', { name: 'Регистрация', exact: true }).click()
+  await auth.getByLabel('Имя', { exact: true }).fill(name)
+  await auth.getByLabel('Email', { exact: true }).fill(`e2e.checkout.${randomUUID()}@example.com`)
+  await auth.getByLabel('Пароль', { exact: true }).fill(randomUUID())
+  await auth.getByRole('button', { name: 'Создать аккаунт', exact: true }).click()
+  await expect(page.getByText(`Здравствуйте, ${name}`, { exact: true })).toBeVisible()
+
+  await productCard.getByRole('button', { name: 'В корзину', exact: true }).click()
+  await expect(page.getByRole('link', { name: /Корзина: 1/ })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: /Корзина: 1/ })).toBeVisible()
+  await page.getByRole('link', { name: /Корзина: 1/ }).click()
+  await expect(page).toHaveURL(/\/cart$/)
+  await page.getByRole('button', { name: `Увеличить количество ${product.name}` }).click()
+  await page.getByLabel('Адрес доставки').fill(address)
+
+  const createdResponse = page.waitForResponse((response) =>
+    response.url() === `${api.origin}/api/orders` && response.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Оформить заказ', exact: true }).click()
+  const response = await createdResponse
+  expect(response.status()).toBe(201)
+  expect(response.request().postDataJSON()).toEqual({
+    items: [{ productId: product.id, quantity }], address,
+  })
+  const order = await response.json()
+  expect(Number(order.total_price)).toBe(Number(product.price) * quantity)
+  await expect(page).toHaveURL(new RegExp(`/orders\\?created=${order.id}$`))
+  await expect(page.getByText(`Заказ №${order.id} оформлен`, { exact: true })).toBeVisible()
+  const orderRow = page.locator('article').filter({ has: page.getByText(`Заказ №${order.id}`, { exact: true }) })
+  await expect(orderRow.getByText(`${product.name} — ${quantity} × ${product.price} тг`, { exact: true })).toBeVisible()
+  await expect(orderRow.getByText(`Итого: ${Number(product.price) * quantity} тг`, { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Корзина: 0/ })).toBeVisible()
+
+  const readStock = () => page.evaluate(async ({ origin, id }) => {
+    const result = await fetch(`${origin}/api/products/${id}`)
+    if (!result.ok) throw new Error('Test product unavailable')
+    return (await result.json()).stock
+  }, { origin: api.origin, id: product.id })
+  await expect.poll(readStock).toBe(originalStock - quantity)
+
+  const cancelled = page.waitForResponse((result) =>
+    result.url() === `${api.origin}/api/orders/${order.id}/cancel` && result.request().method() === 'POST')
+  await orderRow.getByRole('button', { name: 'Отменить', exact: true }).click()
+  const cancellation = await cancelled
+  expect(cancellation.status()).toBe(200)
+  expect((await cancellation.json()).status).toBe('cancelled')
+  await expect(orderRow.getByText('Статус: cancelled', { exact: true })).toBeVisible()
+  await expect.poll(readStock).toBe(originalStock)
+})
 })

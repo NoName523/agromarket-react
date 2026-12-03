@@ -5,6 +5,7 @@ import { API_URL } from '../api';
 import { server } from '../test/server';
 import App from '../App';
 import ProductPage from './ProductPage';
+import { CartProvider } from '../CartContext';
 
 describe('product page', () => {
   it('opens a direct product URL and renders the API product name', async () => {
@@ -21,7 +22,7 @@ describe('product page', () => {
 
   it('shows a missing product error', async () => {
     server.use(http.get(`${API_URL}/products/999`, () => HttpResponse.json({ error: 'Товар не найден' }, { status: 404 })));
-    render(<ProductPage id="999" />);
+    render(<CartProvider><ProductPage id="999" /></CartProvider>);
     expect(await screen.findByRole('alert')).toHaveTextContent('Товар не найден');
   });
 });

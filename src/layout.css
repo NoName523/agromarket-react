@@ -361,3 +361,12 @@ img {
 @media (min-width: 900px) {
   .dashboard-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 24px 28px; }
 }
+.cart-page { grid-column: 1 / -1; }
+.cart-table-wrap { overflow-x: auto; }
+.cart-table { width: 100%; border-collapse: collapse; }
+.cart-table th, .cart-table td { padding: 10px; text-align: left; border-bottom: 1px solid #dfe6dc; }
+.cart-table button { padding: 5px 9px; }
+.cart-badge { color: #1b5e20; }
+.card-button:disabled { opacity: .6; cursor: not-allowed; }
+.stock-form { display: grid; gap: 6px; margin-top: 12px; }
+.stock-form input { width: 100%; padding: 8px; border: 1px solid #b9c4b5; border-radius: 6px; font: inherit; }

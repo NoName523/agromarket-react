@@ -119,7 +119,7 @@ describe('shared schema validation in forms', () => {
     fireEvent.submit(container.querySelector('form'));
     expect(apiFetch).toHaveBeenCalledWith('/products', {
       method: 'POST',
-      body: { name: 'Honey', price: 100, category: null, unit: 'кг', image: null },
+      body: { name: 'Honey', price: 100, stock: 0, category: null, unit: 'кг', image: null },
     });
     await waitFor(() => expect(onAdded).toHaveBeenCalledOnce());
     expect(onAuthError).not.toHaveBeenCalled();

@@ -1,4 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
+import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
+import { CartProvider, useCart } from './CartContext';
+import CartPage from './components/CartPage';
+import MyOrdersPage from './components/MyOrdersPage';
+import FarmerOrdersPage from './components/FarmerOrdersPage';
 import { apiFetch, TOKEN_KEY } from './api';
 import ProductCard from './components/ProductCard';
 import Header from './components/Header';
@@ -36,7 +41,7 @@ function Storefront() {
   const [categoryError, setCategoryError] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(undefined);
   const [searchTerm, setSearchTerm] = useState('');
-  const [cartCount, setCartCount] = useState(0);
+  const { count: cartCount } = useCart();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -126,10 +131,6 @@ function Storefront() {
     }
   }
 
-  function handleAddToCart() {
-    setCartCount((count) => count + 1);
-  }
-
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
     (selectedCategory === undefined || product.category === selectedCategory)
@@ -140,6 +141,7 @@ function Storefront() {
       <Header cartCount={cartCount} user={user} onLogout={handleLogout} />
       <ServerWakeNotice />
 
+      <Routes><Route path="/*" element={<>
       <main className="page">
         <section id="catalog" className="catalog">
           <div className="catalog-toolbar">
@@ -177,8 +179,9 @@ function Storefront() {
                   <ProductCard
                     key={product.id}
                     product={product}
-                    onAdd={handleAddToCart}
                     onDelete={user?.role === 'admin' ? handleDelete : undefined}
+                    onUpdated={user?.role === 'admin' ? loadProducts : undefined}
+                    onAuthError={handleAuthError}
                     featured={product.id === 1}
                   />
                 ))
@@ -218,12 +221,22 @@ function Storefront() {
         </> : <LoginForm onAuthenticated={handleAuthenticated} />}
       </div>
 
+      </>} />
+        <Route path="/products/:id" element={<ProductRoute />} />
+        <Route path="/cart" element={<CartPage user={user} authLoading={authLoading} />} />
+        <Route path="/orders" element={<MyOrdersPage user={user} authLoading={authLoading} />} />
+        <Route path="/farmer/orders" element={<FarmerOrdersPage user={user} authLoading={authLoading} />} />
+      </Routes>
       <Footer />
     </>
   );
 }
 
+function ProductRoute() {
+  const { id } = useParams();
+  return <ProductPage id={id} />;
+}
+
 export default function App() {
-  const productRoute = window.location.pathname.match(/^\/products\/(\d+)\/?$/);
-  return productRoute ? <ProductPage id={productRoute[1]} /> : <Storefront />;
+  return <BrowserRouter><CartProvider><Storefront /></CartProvider></BrowserRouter>;
 }

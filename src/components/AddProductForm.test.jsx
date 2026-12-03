@@ -55,6 +55,7 @@ describe('AddProductForm', () => {
     expect(receivedBody).toEqual({
       name: 'Garden tomatoes',
       price: 780,
+      stock: 0,
       category: 'Vegetables',
       unit: 'kg',
       image: 'https://example.invalid/tomatoes.jpg',

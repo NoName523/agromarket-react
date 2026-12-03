@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 describe('MyOrders', () => {
   it('shows the current user order details returned by the API', async () => {
-    server.use(http.get(`${API_URL}/orders/my`, () => HttpResponse.json([
+    server.use(http.get(`${API_URL}/order-requests/my`, () => HttpResponse.json([
       { id: 8, product_name: 'Apples', quantity: 35, status: 'processing' },
     ])))
 
@@ -23,7 +23,7 @@ describe('MyOrders', () => {
   })
 
   it('explains when the account has no orders', async () => {
-    server.use(http.get(`${API_URL}/orders/my`, () => HttpResponse.json([])))
+    server.use(http.get(`${API_URL}/order-requests/my`, () => HttpResponse.json([])))
 
     render(<MyOrders refreshKey={0} onAuthError={vi.fn()} />)
 
@@ -32,7 +32,7 @@ describe('MyOrders', () => {
 
   it('shows a failed request and notifies the parent about authorization', async () => {
     const onAuthError = vi.fn()
-    server.use(http.get(`${API_URL}/orders/my`, () =>
+    server.use(http.get(`${API_URL}/order-requests/my`, () =>
       HttpResponse.json({ error: 'Session expired' }, { status: 401 })))
 
     render(<MyOrders refreshKey={0} onAuthError={onAuthError} />)
