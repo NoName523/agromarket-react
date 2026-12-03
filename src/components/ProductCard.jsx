@@ -1,4 +1,7 @@
-function ProductCard({ product, onAdd, onDelete, featured }) {
+import AddToCartButton from './AddToCartButton';
+import EditStockForm from './EditStockForm';
+
+function ProductCard({ product, onAdd, onDelete, onUpdated, onAuthError, featured }) {
     return (
         <article className={featured ? 'card card--featured' : 'card'}>
             {featured === true && <span className="badge">Товар недели</span>}
@@ -6,9 +9,8 @@ function ProductCard({ product, onAdd, onDelete, featured }) {
             <div className="card-body">
                 <h3><a href={`/products/${product.id}`}>{product.name}</a></h3>
                 <p className="card-price">{product.price} тг</p>
-                <button className="card-button" onClick={() => onAdd(product)}>
-                    В корзину
-                </button>
+                <AddToCartButton product={product} onAdd={onAdd} />
+                {onUpdated && <EditStockForm product={product} onUpdated={onUpdated} onAuthError={onAuthError} />}
                 {onDelete && <button type="button" className="delete-button"
                     onClick={() => onDelete(product)}>
                     Удалить товар

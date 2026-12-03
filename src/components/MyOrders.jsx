@@ -8,7 +8,7 @@ function MyOrders({ refreshKey, onAuthError }) {
 
   useEffect(() => {
     let active = true;
-    apiFetch('/orders/my').then((data) => {
+    apiFetch('/order-requests/my').then((data) => {
       if (active) setOrders(data);
     }).catch((err) => {
       if (active) {

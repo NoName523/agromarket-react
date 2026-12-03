@@ -20,6 +20,7 @@ function AddProductForm({ onAdded, onAuthError }) {
       category: fields.category || null,
       unit: fields.unit || 'кг',
       image: fields.image || null,
+      stock: fields.stock || '0',
     });
     if (!parsed.success) {
       const errors = Object.fromEntries(parsed.error.issues.map((issue) =>
@@ -63,6 +64,10 @@ function AddProductForm({ onAdded, onAuthError }) {
           onChange={() => setFieldErrors((errors) => ({ ...errors, price: undefined }))}
           aria-invalid={Boolean(fieldErrors.price)} aria-describedby={fieldErrors.price ? 'product-price-error' : undefined} />
         {fieldErrors.price && <p id="product-price-error" className="form-error" role="alert">{fieldErrors.price}</p>}
+        <label htmlFor="product-stock">Остаток</label>
+        <input id="product-stock" name="stock" type="number" min="0" max="2147483647" step="1" defaultValue="0" required
+          aria-invalid={Boolean(fieldErrors.stock)} aria-describedby={fieldErrors.stock ? 'product-stock-error' : undefined} />
+        {fieldErrors.stock && <p id="product-stock-error" className="form-error" role="alert">{fieldErrors.stock}</p>}
         <label htmlFor="product-category">Категория</label>
         <input id="product-category" name="category"
           aria-invalid={Boolean(fieldErrors.category)} aria-describedby={fieldErrors.category ? 'product-category-error' : undefined} />

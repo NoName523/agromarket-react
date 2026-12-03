@@ -8,7 +8,7 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
     this.status = status;
-    this.details = Array.isArray(details) ? details : [];
+    this.details = Array.isArray(details) ? details : details && typeof details === 'object' ? [details] : [];
   }
 }
 

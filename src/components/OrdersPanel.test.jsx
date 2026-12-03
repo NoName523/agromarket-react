@@ -23,8 +23,8 @@ describe('OrdersPanel', () => {
     const user = userEvent.setup()
     let patchBody
     server.use(
-      http.get(`${API_URL}/orders`, () => HttpResponse.json([order])),
-      http.patch(`${API_URL}/orders/73`, async ({ request }) => {
+      http.get(`${API_URL}/order-requests`, () => HttpResponse.json([order])),
+      http.patch(`${API_URL}/order-requests/73`, async ({ request }) => {
         patchBody = await request.json()
         return HttpResponse.json({ ...order, status: patchBody.status })
       }),
@@ -42,7 +42,7 @@ describe('OrdersPanel', () => {
   })
 
   it('shows the empty state when there are no orders', async () => {
-    server.use(http.get(`${API_URL}/orders`, () => HttpResponse.json([])))
+    server.use(http.get(`${API_URL}/order-requests`, () => HttpResponse.json([])))
     render(<OrdersPanel refreshKey={0} onAuthError={vi.fn()} />)
 
     expect(await screen.findByText(/\u0417\u0430\u044f\u0432\u043e\u043a \u043f\u043e\u043a\u0430 \u043d\u0435\u0442/)).toBeInTheDocument()
@@ -50,7 +50,7 @@ describe('OrdersPanel', () => {
 
   it('reports an authorization error while loading orders', async () => {
     const onAuthError = vi.fn()
-    server.use(http.get(`${API_URL}/orders`, () =>
+    server.use(http.get(`${API_URL}/order-requests`, () =>
       HttpResponse.json({ error: 'Admin access required' }, { status: 403 })))
     render(<OrdersPanel refreshKey={0} onAuthError={onAuthError} />)
 

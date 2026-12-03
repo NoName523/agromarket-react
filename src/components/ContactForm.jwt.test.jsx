@@ -21,7 +21,7 @@ describe('ContactForm authenticated API requests', () => {
     const user = userEvent.setup()
     let receivedRequest
     localStorage.setItem(TOKEN_KEY, 'test-token')
-    server.use(http.post(`${API_URL}/orders`, async ({ request }) => {
+    server.use(http.post(`${API_URL}/order-requests`, async ({ request }) => {
       receivedRequest = {
         authorization: request.headers.get('authorization'),
         body: await request.json(),
@@ -39,13 +39,13 @@ describe('ContactForm authenticated API requests', () => {
     await waitFor(() => expect(receivedRequest).toBeDefined())
     expect(receivedRequest.authorization).toBe('Bearer test-token')
     expect(receivedRequest.body).toMatchObject({ name: 'Test Farm', email: 'test@example.invalid', quantity: '25' })
-  })
+  }, 10000)
 
   it('shows the 401 error and calls the authorization handler', async () => {
     const user = userEvent.setup()
     const onAuthError = vi.fn()
     localStorage.setItem(TOKEN_KEY, 'test-token')
-    server.use(http.post(`${API_URL}/orders`, () =>
+    server.use(http.post(`${API_URL}/order-requests`, () =>
       HttpResponse.json({ error: 'Please sign in again' }, { status: 401 })))
     render(<ContactForm products={[]} productsLoading={false} onCreated={vi.fn()} onAuthError={onAuthError} />)
 

@@ -17,7 +17,7 @@ function ContactForm({ products, productsLoading, onCreated, onAuthError }) {
     try {
       setSending(true);
       setError('');
-      const result = await apiFetch('/orders', { method: 'POST', body: data });
+      const result = await apiFetch('/order-requests', { method: 'POST', body: data });
       alert(`Заявка №${result.id} принята!`);
       form.reset();
       onCreated();

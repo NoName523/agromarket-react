@@ -104,8 +104,8 @@ describe('App authenticated layout', () => {
     server.use(
       http.get(`${API_URL}/auth/me`, () => HttpResponse.json({ id: 4, name: 'Test account', role })),
       http.get(`${API_URL}/products`, () => HttpResponse.json([{ id: 15, name: 'Local potatoes', price: 800 }])),
-      http.get(`${API_URL}/orders/my`, () => HttpResponse.json([])),
-      http.get(`${API_URL}/orders`, () => HttpResponse.json([])),
+      http.get(`${API_URL}/order-requests/my`, () => HttpResponse.json([])),
+      http.get(`${API_URL}/order-requests`, () => HttpResponse.json([])),
     )
     render(<App />)
     await screen.findByText(/Вы вошли как Test account/)
@@ -124,8 +124,8 @@ describe('App authenticated layout', () => {
         loginBody = await request.json()
         return HttpResponse.json({ token: 'test-admin-token', user: { id: 4, name: 'Test Admin', role: 'admin' } })
       }),
-      http.get(`${API_URL}/orders/my`, () => HttpResponse.json([])),
-      http.get(`${API_URL}/orders`, () => HttpResponse.json([])),
+      http.get(`${API_URL}/order-requests/my`, () => HttpResponse.json([])),
+      http.get(`${API_URL}/order-requests`, () => HttpResponse.json([])),
     )
     render(<App />)
 

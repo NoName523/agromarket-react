@@ -1,13 +1,17 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render as rtlRender, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ProductCard from './ProductCard'
+import { CartProvider } from '../CartContext'
+
+function render(element) { return rtlRender(<CartProvider>{element}</CartProvider>) }
 
 const product = {
   id: 7,
   name: '\u041e\u0440\u0433\u0430\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u044f\u0431\u043b\u043e\u043a\u0438',
   price: 1250,
+  stock: 10,
   image: '/images/apples.jpg',
 }
 
@@ -49,6 +53,20 @@ describe('ProductCard', () => {
     await user.click(screen.getByRole('button', { name: '\u0412 \u043a\u043e\u0440\u0437\u0438\u043d\u0443' }))
 
     expect(onAdd).toHaveBeenCalledExactlyOnceWith(product)
+  })
+
+  it('disables ordering when stock is empty', () => {
+    render(<ProductCard product={{ ...product, stock: 0 }} />)
+    expect(screen.getByRole('button', { name: 'Нет в наличии' })).toBeDisabled()
+  })
+
+  it('shows the cart quantity and prevents adding beyond stock', async () => {
+    const user = userEvent.setup()
+    render(<ProductCard product={{ ...product, stock: 1 }} />)
+    const button = screen.getByRole('button', { name: 'В корзину' })
+    await user.click(button)
+    expect(screen.getByText('В корзине: 1')).toBeInTheDocument()
+    expect(button).toBeDisabled()
   })
 
   it('shows the featured badge when featured is true', () => {

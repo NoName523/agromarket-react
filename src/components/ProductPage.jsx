@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../api';
+import AddToCartButton from './AddToCartButton';
 
 export default function ProductPage({ id }) {
   const [product, setProduct] = useState(null);
@@ -20,6 +21,7 @@ export default function ProductPage({ id }) {
         <h1>{product.name}</h1>
         {product.image && <img src={product.image} alt={product.name} />}
         <p>{product.price} тг</p>
+        <AddToCartButton product={product} />
       </> : <p role="status">Загрузка товара…</p>}
     </section>
   </main>;
