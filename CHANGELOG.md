@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0] - 2026-12-04
+
+### Added
+- Persistent cart using React Context and localStorage.
+- Checkout idempotency keys retained for safe retry after network errors.
+- Refresh of current price and stock when opening the cart.
+
+### Changed
+- Cart and address payload fingerprint controls whether a retry reuses its idempotency key.
+
+### Fixed
+- Unavailable products remain visible in the cart and prevent checkout until resolved.
+- Re-adding a product no longer silently reduces its selected quantity.
+
+
 All notable changes to this project are documented in this file. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.0.0] - 2026-11-15
