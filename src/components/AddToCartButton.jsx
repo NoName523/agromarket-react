@@ -11,5 +11,6 @@ export default function AddToCartButton({ product, onAdd }) {
       {available === 0 ? 'Нет в наличии' : 'В корзину'}
     </button>
     {quantity > 0 && <span>В корзине: {quantity}</span>}
+    {quantity > available && <p className="form-error">Количество в корзине превышает доступный остаток: {available}.</p>}
   </>;
 }

@@ -366,6 +366,7 @@ img {
 .cart-table { width: 100%; border-collapse: collapse; }
 .cart-table th, .cart-table td { padding: 10px; text-align: left; border-bottom: 1px solid #dfe6dc; }
 .cart-table button { padding: 5px 9px; }
+.cart-warning { color: #745400; font-size: .9rem; }
 .cart-badge { color: #1b5e20; }
 .card-button:disabled { opacity: .6; cursor: not-allowed; }
 .stock-availability { font-size: .95rem; font-weight: 600; }

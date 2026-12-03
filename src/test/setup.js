@@ -12,6 +12,7 @@ afterEach(() => {
   server.resetHandlers()
   vi.restoreAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 afterAll(() => {
