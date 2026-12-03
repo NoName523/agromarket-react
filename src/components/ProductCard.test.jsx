@@ -12,6 +12,7 @@ const product = {
   name: '\u041e\u0440\u0433\u0430\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u044f\u0431\u043b\u043e\u043a\u0438',
   price: 1250,
   stock: 10,
+  unit: 'кг',
   image: '/images/apples.jpg',
 }
 
@@ -58,6 +59,18 @@ describe('ProductCard', () => {
   it('disables ordering when stock is empty', () => {
     render(<ProductCard product={{ ...product, stock: 0 }} />)
     expect(screen.getByRole('button', { name: 'Нет в наличии' })).toBeDisabled()
+    expect(screen.getByText('Нет в наличии', { selector: 'p' })).toBeInTheDocument()
+  })
+
+  it('displays the stock and unit beside the price', () => {
+    render(<ProductCard product={{ ...product, stock: 4, unit: 'л' }} />)
+    expect(screen.getByText('Остаток: 4 л')).toBeInTheDocument()
+  })
+
+  it.each([-1, 1.5, 2147483648, null, '4'])('does not show invalid stock %s as available', (stock) => {
+    render(<ProductCard product={{ ...product, stock }} />)
+    expect(screen.getByText('Информация об остатке недоступна')).toBeInTheDocument()
+    expect(screen.getByRole('button')).toBeDisabled()
   })
 
   it('shows the cart quantity and prevents adding beyond stock', async () => {
